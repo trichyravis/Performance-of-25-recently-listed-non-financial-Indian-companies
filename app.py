@@ -377,7 +377,9 @@ with tabs[6]:
     score["Valuation score"]=(-snapshot["P/E"]).rank(pct=True)
     score["Composite / 100"]=score.mean(axis=1,skipna=True)*100
     score=score.sort_values("Composite / 100",ascending=False)
-    fig=px.bar(score.reset_index(),x="index",y="Composite / 100",color="Composite / 100",color_continuous_scale=["#A7C7E7",GOLD,NAVY2],title="Educational Multi-Factor IPO Scorecard"); fig.update_xaxes(title="Company"); st.plotly_chart(chart_layout(fig,540),use_container_width=True)
+    score.index.name = "Company"
+    score_chart = score.reset_index()
+    fig=px.bar(score_chart,x="Company",y="Composite / 100",color="Composite / 100",color_continuous_scale=["#A7C7E7",GOLD,NAVY2],title="Educational Multi-Factor IPO Scorecard"); fig.update_xaxes(title="Company"); st.plotly_chart(chart_layout(fig,540),use_container_width=True)
     st.dataframe(score.style.format("{:.1f}"),use_container_width=True)
     st.info("Equal-weight percentile score using available observations. Missing data are skipped. This is an educational comparison, not a recommendation.")
 
