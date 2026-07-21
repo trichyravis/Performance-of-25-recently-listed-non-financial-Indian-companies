@@ -296,7 +296,7 @@ c4.metric("Volatility", pct(current["Annualised Volatility"]))
 c5.metric("Sharpe ratio", "—" if pd.isna(current["Sharpe Ratio"]) else f"{current['Sharpe Ratio']:.2f}")
 c6.metric("Max drawdown", pct(current["Maximum Drawdown"]))
 
-tabs = st.tabs(["Executive Dashboard","IPO Wealth Creation","Price & Risk","Financial Performance","Ratios & Valuation","Sector Analysis","Ranking","Company Detail","Downloads & Sources"])
+tabs = st.tabs(["Executive Dashboard","IPO Wealth Creation","Price & Risk","Financial Performance","Ratios & Valuation","Sector Analysis","Ranking","Company Detail","Downloads & Sources","How to Navigate"])
 
 with tabs[0]:
     st.markdown('<div class="section-title">IPO Market Scoreboard</div>', unsafe_allow_html=True)
@@ -422,6 +422,55 @@ with tabs[8]:
 - Financial ratios depend on reported consolidated data availability and accounting classifications.
 """)
     st.warning("Recently listed shares can have limited histories, low free float, high volatility and incomplete financial data. The dashboard is for education and research only—not investment advice.")
+
+with tabs[9]:
+    st.markdown('<div class="section-title">How to Navigate This Dashboard</div>', unsafe_allow_html=True)
+    st.markdown("""
+    This dashboard is designed for a structured review of recently listed companies. Start with the broad IPO universe, examine market performance and risk, connect the results with reported fundamentals, and only then consider valuation and ranking.
+
+    ### 1. Set up your analysis in the sidebar
+
+    1. **Upload/replace IPO universe (optional):** Use the default 25-company dataset or upload a CSV containing `Company`, `Ticker`, `Sector`, `Listing_Date` and `Issue_Price`.
+    2. **Sectors:** Select one or more industries for focused comparison.
+    3. **Companies:** Retain all companies or create a smaller peer group.
+    4. **Detailed company:** Choose the company used in company-specific charts and financial statements.
+    5. **Investment per company:** Enter an assumed amount for the wealth-creation simulation.
+    6. **Performance window:** Analyse performance since listing or over the latest 3, 6 or 12 months.
+    7. **Refresh Market Data:** Clear cached information after results announcements or when fresh prices are required.
+
+    ### 2. Follow the recommended analytical sequence
+    """)
+    navigation = pd.DataFrame([
+        ["1", "Executive Dashboard", "Begin with winners, laggards, median return, volatility and the overall IPO scoreboard."],
+        ["2", "IPO Wealth Creation", "Compare the current value of an assumed investment from the issue price and first available traded price."],
+        ["3", "Price & Risk", "Study normalised prices, volatility, Sharpe ratio, beta, drawdowns, liquidity and correlations."],
+        ["4", "Financial Performance", "Connect market performance with revenue, EBITDA, profit, operating cash flow and free cash flow."],
+        ["5", "Ratios & Valuation", "Review growth, margins, ROE, leverage and valuation multiples together."],
+        ["6", "Sector Analysis", "Identify whether performance reflects company-specific strength or a wider sector trend."],
+        ["7", "Ranking", "Use the equal-weight scorecard as a screening summary—not as a buy/sell recommendation."],
+        ["8", "Company Detail", "Conduct a focused review of one company, including issue price, listing date, chart and statements."],
+        ["9", "Downloads & Sources", "Download the complete Excel analysis, metrics CSV or editable IPO-universe file."],
+    ], columns=["Step", "Tab", "What to do"])
+    st.dataframe(navigation, hide_index=True, use_container_width=True)
+
+    st.markdown("""
+    ### 3. Interpret the key metrics correctly
+
+    - **Return vs Issue Price:** Current market price relative to the IPO issue price. It includes post-listing performance but not dividends or transaction costs.
+    - **Annualised Return:** Converts the available holding-period return into an annual rate. Interpret cautiously when the trading history is short.
+    - **Annualised Volatility:** Measures variability of daily returns; higher volatility generally implies greater uncertainty.
+    - **Sharpe Ratio:** Excess annualised return per unit of volatility, using the dashboard's educational risk-free-rate assumption.
+    - **Maximum Drawdown:** The largest historical decline from a previous peak during the selected period.
+    - **Beta vs Nifty:** Sensitivity of the company's returns to Nifty 50 movements. A short history can make beta unstable.
+    - **ROE and Margins:** Indicate profitability, but should be assessed alongside leverage, cash conversion and business maturity.
+    - **P/E, P/B and EV/EBITDA:** Valuation measures—not standalone signals that a company is cheap or expensive.
+
+    ### 4. Use filters carefully
+
+    Changing the performance window can materially alter annualised return, volatility, beta and drawdown. For fair peer comparison, use the same window and ensure that each company has sufficient trading observations. If Yahoo Finance cannot return valid data for a ticker, the app will identify and skip that company for the session.
+    """)
+    st.markdown('<div class="note"><b>Recommended classroom question:</b> Has post-IPO wealth creation been supported by revenue growth, profitability, cash generation and reasonable valuation—or mainly by market expectations?</div>', unsafe_allow_html=True)
+    st.warning("Recently listed companies have limited price histories and may have incomplete annual financial data. Always verify listing information, corporate filings, contingent obligations and the latest consolidated results before drawing conclusions.")
 
 st.markdown("""<div class='about-section'>
 <h3>About This Project</h3>
