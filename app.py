@@ -69,6 +69,13 @@ section[data-testid="stSidebar"] div[data-testid="stMultiSelect"] [data-baseweb=
 section[data-testid="stSidebar"] div[data-testid="stMultiSelect"] [data-baseweb="tag"] {{background:#D4A017!important}}
 section[data-testid="stSidebar"] div[data-testid="stMultiSelect"] [data-baseweb="tag"] span {{color:#071A2F!important;-webkit-text-fill-color:#071A2F!important;font-weight:800!important}}
 section[data-testid="stSidebar"] div[data-testid="stMultiSelect"] [data-baseweb="tag"] svg {{fill:#071A2F!important;color:#071A2F!important}}
+/* File uploader: prevent white-on-white text inside the sidebar drop zone */
+section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {{background:#FFF!important;border:2px solid #F3C84B!important;border-radius:11px!important}}
+section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button {{background:#0B3B67!important;border:1px solid #0B3B67!important;color:#FFF!important;-webkit-text-fill-color:#FFF!important;font-weight:800!important;opacity:1!important}}
+section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button p,section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button span {{color:#FFF!important;-webkit-text-fill-color:#FFF!important;font-weight:800!important;opacity:1!important}}
+section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] small,section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] > div > div > span {{color:#38556F!important;-webkit-text-fill-color:#38556F!important;font-weight:650!important;opacity:1!important}}
+section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] svg {{color:#0B3B67!important;fill:#0B3B67!important;opacity:1!important}}
+.uploadedFile {{background:#FFF!important;color:#071A2F!important;border:1px solid #F3C84B!important}}
 .profile-card {{background:linear-gradient(135deg,#071A2F,#123B65);border:1px solid rgba(243,200,75,.42);border-radius:14px;padding:17px;margin:15px 0 8px;box-shadow:0 7px 20px rgba(0,0,0,.18)}}
 .profile-card .name {{color:#F3C84B!important;font-weight:850;font-size:1rem;margin:0 0 5px}} .profile-card .title {{color:#D7E9FA!important;font-size:.81rem;line-height:1.4;margin:0 0 8px}} .profile-card .stats {{color:#AFC7DE!important;font-size:.76rem;line-height:1.45;margin:4px 0}}
 .profile-card .links {{margin-top:11px;display:flex;gap:11px;flex-wrap:wrap}} .profile-card .links a {{color:#F3C84B!important;text-decoration:none;font-size:.78rem;font-weight:750}}
