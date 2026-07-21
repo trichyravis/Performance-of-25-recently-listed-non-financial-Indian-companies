@@ -1,3 +1,4 @@
+
 from __future__ import annotations
 
 import io
@@ -235,9 +236,23 @@ try:
     prices, volumes = download_prices(tuple(filtered.Ticker), start.isoformat(), today.isoformat())
 except Exception as e:
     st.error(f"Market data could not be downloaded: {e}"); st.stop()
-prices = prices.rename(columns=ticker_to_name); volumes = volumes.rename(columns=ticker_to_name)
-filtered = filtered[filtered.Company.isin(prices.columns)].copy()
-if prices.empty or filtered.empty: st.error("No valid market data was returned. Refresh or verify the NSE tickers."); st.stop()
+prices = prices.rename(columns=ticker_to_name)
+volumes = volumes.rename(columns=ticker_to_name)
+# Yahoo may preserve a requested ticker as an all-NaN column when no history is
+# returned. Remove such columns before any first-observation calculation.
+requested_companies = set(filtered.Company)
+prices = prices.dropna(axis=1, how="all")
+prices = prices.loc[:, ~prices.columns.duplicated()]
+valid_companies = [c for c in filtered.Company if c in prices.columns and prices[c].notna().sum() >= 2]
+skipped_companies = sorted(requested_companies - set(valid_companies))
+filtered = filtered[filtered.Company.isin(valid_companies)].copy()
+prices = prices.reindex(columns=valid_companies)
+volumes = volumes.reindex(index=prices.index, columns=valid_companies)
+if prices.empty or filtered.empty:
+    st.error("No valid market data was returned. Refresh the data or verify the NSE tickers in the IPO universe.")
+    st.stop()
+if skipped_companies:
+    st.warning("Market data was unavailable for: " + ", ".join(skipped_companies) + ". These companies were skipped for this session.")
 if primary not in prices.columns:
     primary = prices.columns[0]; primary_ticker = name_to_ticker[primary]
 
@@ -291,7 +306,10 @@ with tabs[0]:
     st.markdown('<div class="note"><b>Teaching note:</b> A strong listing or post-IPO return does not establish sustainable value creation. Compare price performance with earnings growth, cash generation, risk and valuation.</div>',unsafe_allow_html=True)
 
 with tabs[1]:
-    wealth=(prices/prices.apply(lambda s:s.dropna().iloc[0]))*investment
+    first_prices = prices.apply(lambda s: s.loc[s.first_valid_index()] if s.first_valid_index() is not None else np.nan)
+    first_prices = first_prices.replace(0, np.nan)
+    wealth=(prices/first_prices)*investment
+    wealth=wealth.dropna(axis=1,how="all")
     fig=px.line(wealth,title=f"Growth of ₹{investment:,.0f} Invested at First Available Market Price",color_discrete_sequence=PALETTE)
     st.plotly_chart(chart_layout(fig,560),use_container_width=True)
     issue_wealth=pd.DataFrame(index=prices.index)
@@ -303,7 +321,9 @@ with tabs[1]:
     st.dataframe(outcomes.sort_values("Gain / Loss (₹)",ascending=False).style.format({"Issue Price":"₹{:,.2f}","Current Price":"₹{:,.2f}","Return vs Issue Price":"{:.1%}","Current Value of ₹ Investment":"₹{:,.0f}","Gain / Loss (₹)":"₹{:,.0f}"}),use_container_width=True)
 
 with tabs[2]:
-    norm=prices/prices.apply(lambda s:s.dropna().iloc[0])*100
+    first_prices = prices.apply(lambda s: s.loc[s.first_valid_index()] if s.first_valid_index() is not None else np.nan)
+    first_prices = first_prices.replace(0, np.nan)
+    norm=(prices/first_prices*100).dropna(axis=1,how="all")
     st.plotly_chart(chart_layout(px.line(norm,title="Normalised Price Performance (First Available = 100)",color_discrete_sequence=PALETTE),570),use_container_width=True)
     r=prices.pct_change(); risk=mm.reset_index()
     fig=px.scatter(risk,x="Annualised Volatility",y="Annualised Return",size="60D Avg Traded Value (₹ Cr)",color="Ticker",hover_data=["Sharpe Ratio","Maximum Drawdown","Beta vs Nifty"],title="Risk–Return–Liquidity Map",color_discrete_sequence=PALETTE)
